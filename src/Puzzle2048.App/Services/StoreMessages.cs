@@ -10,9 +10,9 @@ public static class StoreMessages
         StoreResult.AdsRemoved when restoring =>
             dialog.ShowAsync("Welcome back!", "Your purchase was restored. Ads are off.", "Great", tone: DialogTone.Gold),
         StoreResult.AdsRemoved =>
-            dialog.ShowAsync("Thank you!", "Ads have been removed. Enjoy the game!", "Great", tone: DialogTone.Gold),
+            dialog.ShowAsync("Thank you!", "Ads have been removed.", "Great", tone: DialogTone.Gold),
         StoreResult.Pending =>
-            dialog.ShowAsync("Almost there", "Your payment is pending. Ads will be removed as soon as Google Play confirms it.", "OK", tone: DialogTone.Blue),
+            dialog.ShowAsync("Payment pending", "Ads will be removed as soon as Google Play confirms your payment.", "OK", tone: DialogTone.Blue),
         StoreResult.NothingToRestore =>
             dialog.ShowAsync("Restore purchase", "No earlier purchase was found for this Google Play account.", "OK", tone: DialogTone.Blue),
         StoreResult.Unavailable =>

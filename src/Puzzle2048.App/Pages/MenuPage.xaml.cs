@@ -209,7 +209,7 @@ public partial class MenuPage : ContentPage
         await Share.Default.RequestAsync(new ShareTextRequest
         {
             Title = "Share 2048 with friends",
-            Text = $"Try this 2048 puzzle game!\n{AppServices.StoreUrl}",
+            Text = $"2048, plus 100 puzzles with no luck in them.\n{AppServices.StoreUrl}",
         });
 
     // Asked once, right after the player has tried their first daily challenge
@@ -219,7 +219,7 @@ public partial class MenuPage : ContentPage
             return;
 
         _progress.ReminderPrompted = true;
-        bool yes = await Dialog.ShowAsync("Never miss a day",
+        bool yes = await Dialog.ShowAsync("Daily reminder?",
             "Get one reminder each evening, only when you have not played today's challenge yet. You can turn it off any time in Settings.",
             "Remind me", "No thanks", DialogTone.Pink);
         if (yes)

@@ -30,9 +30,10 @@ public class ReminderReceiver : BroadcastReceiver
         CreateChannel(context);
 
         int streak = progress.CurrentStreak(today);
+        string goal = DailyChallenge.GoalFor(today).Title;
         string text = streak > 0
-            ? $"Keep your {streak} day streak alive. Today's challenge is ready."
-            : "Today's challenge is ready. Can you beat it?";
+            ? $"{goal}. Play today to keep your {streak}-day streak."
+            : $"Today's goal: {goal}.";
 
         Intent? launch = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName!);
         PendingIntent? open = launch is null ? null

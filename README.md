@@ -28,11 +28,11 @@ Take back as many swipes as you like. If you're stuck, ask for a hint, though it
 
 **Classic** is the original, on a 4x4, 5x5 or 6x6 board. It remembers where you left off.
 
-**Daily Challenge** gives everyone the same board each day. Same tiles, same goal, no excuses.
+**Daily Challenge** gives everyone the same goal and the same tiles each day.
 
 **Time Attack** starts you with 60 seconds. Every merge buys you a little more.
 
-**Sprint** asks one question. How fast can you make 512?
+**Sprint** times how fast you can make 512.
 
 ## What it costs
 

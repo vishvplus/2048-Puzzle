@@ -81,7 +81,7 @@
 
                 <Image Source="logo.png" HeightRequest="100" Aspect="AspectFit" />
 
-                <Label Text="Slide, merge and win!" HorizontalOptions="Center"
+                <Label Text="Two 2s make a 4" HorizontalOptions="Center"
                        FontFamily="FredokaBold" FontSize="19" TextColor="White" />
 
                 <!-- Puzzle Trail -->
