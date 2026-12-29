@@ -120,7 +120,7 @@ public partial class MenuPage : ContentPage
     {
         double width = LevelTrack.Width;
         if (width > 0)
-            LevelFill.WidthRequest = Math.Max(14, width * Math.Clamp(_levelFraction, 0, 1));
+            LevelFill.WidthRequest = Math.Max(19, width * Math.Clamp(_levelFraction, 0, 1));
     }
 
     private void RefreshStore()
@@ -129,7 +129,10 @@ public partial class MenuPage : ContentPage
         Ad.IsVisible = !removed;
         RemoveAdsButton.IsVisible = !removed;
         string? price = AppServices.Billing.Price;
-        RemoveAdsButton.Text = price is null ? "Remove ads" : $"Remove ads ({price})";
+        RemoveAdsButton.Text = price is null ? "Remove ads" : $"Remove ads\n{price}";
+        // Without the button the round ones move to the middle
+        Grid.SetColumnSpan(FooterIcons, removed ? 2 : 1);
+        Grid.SetColumn(FooterIcons, removed ? 0 : 1);
     }
 
     private static string FormatTime(long milliseconds)
