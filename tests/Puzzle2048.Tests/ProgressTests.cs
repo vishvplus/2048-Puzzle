@@ -24,6 +24,31 @@ public class ProgressTests
         }
     }
 
+    /// <summary>Merging never adds value, so a tile can only be made once at least that much has dropped onto the board.</summary>
+    [Fact]
+    public void EnoughTilesDropForEveryMoveLimit()
+    {
+        for (int day = 20000; day < 24000; day++)
+        {
+            DailyGoal goal = DailyChallenge.GoalFor(day);
+            if (goal.Type != GoalType.TileInMoves)
+                continue;
+
+            // Two tiles at the start and one after every move but the last
+            var random = new Random(DailyChallenge.SeedFor(day));
+            var board = new GameBoard(goal.Size);
+            int total = 0;
+            for (int tile = 0; tile < goal.MoveLimit + 1; tile++)
+            {
+                total += board.SpawnRandom(random)!.Value;
+                board.Clear();
+            }
+
+            // A fifth more than the target, because nobody plays a perfect game
+            Assert.True(total >= goal.Target * 1.2, $"Day {day}: only {total} drops for \"{goal.Title}\"");
+        }
+    }
+
     [Fact]
     public void GoalRules()
     {

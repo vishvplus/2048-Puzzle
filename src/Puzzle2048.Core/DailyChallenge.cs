@@ -74,12 +74,12 @@ public static class DailyChallenge
         new(4, GoalType.Tile, 512),
         new(4, GoalType.Score, 3000),
         new(5, GoalType.Tile, 1024),
-        new(4, GoalType.TileInMoves, 512, 220),
+        new(4, GoalType.TileInMoves, 512, 320),
         new(5, GoalType.Score, 7000),
         new(4, GoalType.Score, 5000),
         new(6, GoalType.Tile, 2048),
-        new(4, GoalType.TileInMoves, 256, 100),
-        new(5, GoalType.TileInMoves, 512, 150),
+        new(4, GoalType.TileInMoves, 256, 160),
+        new(5, GoalType.TileInMoves, 512, 320),
     ];
 
     /// <summary>Days since 1970-01-01 in UTC.</summary>
