@@ -5,7 +5,7 @@ using Puzzle2048.Rendering;
 
 namespace Puzzle2048.App.Pages;
 
-/// <summary>The map of the hundred Puzzle Trail levels.</summary>
+/// <summary>The map of the Puzzle Trail levels.</summary>
 public partial class TrailPage : ContentPage
 {
     private const float TapSlop = 10;

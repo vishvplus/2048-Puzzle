@@ -284,10 +284,15 @@ public sealed class BoardRenderer : IDrawable
         canvas.DrawLine(rect.X + s * 0.66f, rect.Bottom - s * 0.15f, rect.X + s * 0.7f, rect.Bottom - s * 0.19f);
     }
 
-    // Stones, crates and the landing star sit under the tiles
+    // Honey, stones, crates and the landing star sit under the tiles
     private void DrawLevelPieces(ICanvas canvas, Geometry g, GameSession session)
     {
         long now = Clock();
+        for (int y = 0; y < session.Size; y++)
+            for (int x = 0; x < session.Size; x++)
+                if (session.Board.HoneyAt(x, y))
+                    DrawHoney(canvas, g, x, y);
+
         if (session.Level!.Spot is { } spot)
         {
             PointF c = g.CellRect(spot.X, spot.Y).Center;
@@ -324,6 +329,53 @@ public sealed class BoardRenderer : IDrawable
                 cv => DrawBlockVector(cv, new RectF(pad, pad, cell.Width, cell.Height), radius, block));
         SizeF size = Sprites.SizeOf(sprite);
         sprite.Draw(canvas, new RectF(cell.X - pad, cell.Y - pad, size.Width, size.Height), 1f);
+    }
+
+    private static void DrawHoney(ICanvas canvas, Geometry g, int x, int y)
+    {
+        RectF cell = g.CellRect(x, y);
+        if (!Sprites.Enabled)
+        {
+            DrawHoneyVector(canvas, cell, g.CellRadius);
+            return;
+        }
+        float pad = cell.Width * 0.24f, radius = g.CellRadius;
+        var key = new SpriteKey(Sprites.KindHoney, 0, (int)MathF.Round(cell.Width * Sprites.PixelScale), 0, 0, 0, 0, 0);
+        if (!Sprites.TryGet(key, out Sprite sprite))
+            sprite = Sprites.Create(key, cell.Width + pad * 2, cell.Height + pad * 2,
+                cv => DrawHoneyVector(cv, new RectF(pad, pad, cell.Width, cell.Height), radius));
+        SizeF size = Sprites.SizeOf(sprite);
+        sprite.Draw(canvas, new RectF(cell.X - pad, cell.Y - pad, size.Width, size.Height), 1f);
+    }
+
+    // Part of the floor, so sunken like an empty cell: a pool of honey over seven combs.
+    // A thin rim shows around a tile that stands on it.
+    private static void DrawHoneyVector(ICanvas canvas, RectF rect, float radius)
+    {
+        float s = rect.Width, rim = s * 0.03f;
+        FillRounded(canvas, rect.Inflate(rim, rim), radius + rim, Palette.HoneyMain);
+        FillRounded(canvas, rect, radius, Palette.HoneyEdge);
+
+        float comb = s * 0.165f, apart = comb * 1.86f;
+        for (int i = 0; i < 7; i++)
+        {
+            float angle = i * MathF.PI / 3f, away = i == 6 ? 0f : apart;
+            float cx = rect.Center.X + away * MathF.Cos(angle), cy = rect.Center.Y + away * MathF.Sin(angle);
+            var hexagon = new PathF();
+            for (int k = 0; k < 6; k++)
+            {
+                float corner = (k + 0.5f) * MathF.PI / 3f;
+                float x = cx + comb * MathF.Cos(corner), y = cy + comb * MathF.Sin(corner);
+                if (k == 0) hexagon.MoveTo(x, y);
+                else hexagon.LineTo(x, y);
+            }
+            hexagon.Close();
+            canvas.FillColor = i % 3 == 0 ? Palette.HoneyLight : Palette.HoneyMain;
+            canvas.FillPath(hexagon);
+        }
+        canvas.StrokeColor = Colors.Black.WithAlpha(0.15f);
+        canvas.StrokeSize = MathF.Max(1f, s * 0.03f);
+        canvas.DrawRoundedRectangle(rect.Inflate(-s * 0.015f, -s * 0.015f), radius);
     }
 
     private static void DrawBlockVector(ICanvas canvas, RectF rect, float radius, Block block)

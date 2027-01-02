@@ -4,7 +4,7 @@
 
 You know 2048. Swipe, two 2s become a 4, two 4s become an 8, and an hour later you are still on the sofa.
 
-This one has that game, and it has 100 puzzles where luck can't save you or sink you.
+This one has that game, and it has 200 puzzles where luck can't save you or sink you.
 
 <p>
 <img src="docs/screenshots/05_trail_map.png" width="230" alt="The Puzzle Trail map">
@@ -18,9 +18,9 @@ Coming soon to Google Play for Android 12 and newer.
 
 In normal 2048 a new tile drops in after every swipe. On the Trail nothing drops in. You get a board, a goal and a number: the fewest swipes it can be done in.
 
-Level 1 takes one swipe. Level 100 takes sixteen, and there is only one way to do it in sixteen.
+Level 1 takes one swipe. Level 198 takes seventeen, and there is only one way to do it in seventeen.
 
-Along the way you meet stones that won't budge, tiles frozen in ice, crates you have to smash, and green 3s that refuse to mix with anyone else.
+Along the way you meet stones that won't budge, tiles frozen in ice, crates you have to smash, green 3s that refuse to mix with anyone else, and honey that stops a tile in its tracks.
 
 Take back as many swipes as you like. If you're stuck, ask for a hint, though it will cost you the third star. And if one level is driving you mad, skip it. The next two are always open.
 
@@ -28,7 +28,7 @@ Take back as many swipes as you like. If you're stuck, ask for a hint, though it
 
 **Classic** is the original, on a 4x4, 5x5 or 6x6 board. It remembers where you left off.
 
-**Daily Challenge** gives everyone the same goal and the same tiles each day.
+**Daily Challenge** gives everyone the same goal and the same tiles each day. Reach the goal and you are done. Do it in few moves and you get three stars.
 
 **Time Attack** starts you with 60 seconds. Every merge buys you a little more.
 

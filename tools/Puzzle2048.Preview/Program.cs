@@ -96,7 +96,7 @@ resultScene.ShowResult(new ResultCard
     Title = "Goal complete!",
     Stars = 3,
     Celebrate = true,
-    Lines = ["Score 4,210", "Best today 4,210", "Streak 6 days"],
+    Lines = ["Score 4,210 in 262 moves", "Best today 4,210", "Streak 6 days"],
     Primary = "Play again", Secondary = "Share", Tertiary = "Menu",
 });
 now += 1600;

@@ -88,7 +88,7 @@ public partial class MenuPage : ContentPage
         TrailLevel trail = TrailLevels.Get(_progress.TrailCurrent);
         int trailStars = _progress.TrailStarTotal;
         bool trailDone = _progress.TrailStars(TrailLevels.Count) > 0 && _progress.TrailStars(trail.Number) > 0;
-        TrailNext.Text = trailDone ? "All 100 levels solved" : trailStars == 0 ? "100 puzzles, no luck needed" : $"Level {trail.Number}: {trail.Name}";
+        TrailNext.Text = trailDone ? $"All {TrailLevels.Count} levels solved" : trailStars == 0 ? $"{TrailLevels.Count} puzzles, no luck needed" : $"Level {trail.Number}: {trail.Name}";
         TrailCount.Text = trailStars == 0 ? "Start here" : $"{trailStars} of {TrailLevels.Count * 3} stars";
 
         // Records
@@ -212,7 +212,7 @@ public partial class MenuPage : ContentPage
         await Share.Default.RequestAsync(new ShareTextRequest
         {
             Title = "Share 2048 with friends",
-            Text = $"2048, plus 100 puzzles with no luck in them.\n{AppServices.StoreUrl}",
+            Text = $"2048, plus {TrailLevels.Count} puzzles with no luck in them.\n{AppServices.StoreUrl}",
         });
 
     // Asked once, right after the player has tried their first daily challenge

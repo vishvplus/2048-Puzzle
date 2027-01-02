@@ -516,7 +516,7 @@ public partial class GamePage : ContentPage
                 hud.ScoreLabel = "SWIPES";
                 hud.Best = level.Par;
                 hud.BestLabel = "BEST POSSIBLE";
-                hud.GoalTiles = level.Goals;
+                hud.GoalTiles = level.ShownGoals;
                 hud.GoalOnStar = level.Spot is not null;
                 hud.Tip = level.Tip;
                 hud.ShowPowerUps = true;
@@ -663,7 +663,7 @@ public partial class GamePage : ContentPage
                 break;
 
             case GameMode.Daily:
-                int stars = _session.Goal!.Stars(_session.GoalMet, score, _session.Moves);
+                int stars = _session.Goal!.Stars(_session.GoalMet, _session.Moves);
                 _progress.RecordDailyStars(_session.DayNumber, stars);
                 int streak = _progress.CurrentStreak(_session.DayNumber);
                 card = new ResultCard
@@ -673,8 +673,9 @@ public partial class GamePage : ContentPage
                     Celebrate = _session.GoalMet,
                     Lines =
                     [
-                        scoreLine,
-                        $"Best today {Math.Max(_progress.DailyBestScore(_session.DayNumber), (int)score):N0}",
+                        _session.GoalMet ? $"Score {score:N0} in {_session.Moves} moves" : scoreLine,
+                        _session.GoalMet && stars < 3 ? $"{_session.Goal.ThreeStarMoves} moves or fewer earns 3 stars"
+                            : $"Best today {Math.Max(_progress.DailyBestScore(_session.DayNumber), (int)score):N0}",
                         streak > 0 ? $"Streak {streak} {(streak == 1 ? "day" : "days")}" : "Come back tomorrow!",
                     ],
                     Primary = "Play again", Secondary = "Share",

@@ -261,7 +261,7 @@ public class SessionTests
     }
 
     [Fact]
-    public void DailyGoalIsDetectedOnce()
+    public void DailyEndsWhenTheGoalIsReached()
     {
         int day = Enumerable.Range(20000, 20).First(d => DailyChallenge.GoalFor(d) is { Type: GoalType.Tile, Target: 512 });
         var session = new GameSession(GameMode.Daily, dayNumber: day, randomFactory: () => new Random(3));
@@ -274,8 +274,15 @@ public class SessionTests
         Assert.True(session.GoalMet);
         Assert.Equal("GOAL COMPLETE!", first.Banner);
 
-        MoveResult? second = session.Move(Direction.Down);
-        Assert.False(second?.GoalJustMet ?? false);
+        Assert.True(first.BecameWon);
+        Assert.Null(first.Spawned);
+        Assert.Equal(RunState.Won, session.State);
+        Assert.Null(session.Move(Direction.Down));
+
+        // Playing again starts the same puzzle from the beginning
+        session.StartFresh();
+        Assert.Equal(RunState.Playing, session.State);
+        Assert.False(session.GoalMet);
     }
 
     [Fact]

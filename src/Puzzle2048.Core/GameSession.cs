@@ -158,7 +158,15 @@ public sealed class GameSession
         if (outcome.BiggestMerge >= MilestoneTile)
             banner = $"NEW TILE  {outcome.BiggestMerge}!";
 
-        bool won = false;
+        // Nothing is left to do once today's goal is reached, so the run ends there
+        bool goalJustMet = Goal is not null && Goal.IsMet(Board.MaxTile, Score, Moves);
+        if (goalJustMet)
+        {
+            GoalMet = true;
+            banner = "GOAL COMPLETE!";
+        }
+
+        bool won = goalJustMet;
         if (Mode == GameMode.Sprint && outcome.BiggestMerge >= SprintTarget)
             won = true;
         else if (Mode.IsClassic() && !Endless && outcome.BiggestMerge >= ClassicWinTile)
@@ -171,14 +179,6 @@ public sealed class GameSession
         else
         {
             spawned = Board.SpawnRandom(_random);
-        }
-
-        bool goalJustMet = false;
-        if (Goal is not null && !GoalMet && Goal.IsMet(Board.MaxTile, Score, Moves))
-        {
-            GoalMet = true;
-            goalJustMet = true;
-            banner = "GOAL COMPLETE!";
         }
 
         bool lost = false;

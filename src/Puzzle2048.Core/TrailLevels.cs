@@ -1,6 +1,6 @@
 namespace Puzzle2048.Core;
 
-/// <summary>The Puzzle Trail: ten chapters of ten levels. The boards themselves are in TrailLevels.g.cs.</summary>
+/// <summary>The Puzzle Trail: twenty chapters of ten levels. The boards themselves are in TrailLevels.g.cs.</summary>
 public static partial class TrailLevels
 {
     public const int PerChapter = 10;
@@ -13,5 +13,7 @@ public static partial class TrailLevels
     [
         "First Slides", "Stepping Stones", "Cold Snap", "Rock and Ice", "Soft Landing",
         "Special Delivery", "Strangers", "Tight Spaces", "Winter Post", "The Long Climb",
+        "Second Wind", "Honey Pot", "Sweet and Solid", "Cold Company", "Right on the Spot",
+        "Sticky Parcels", "Three at Once", "Frozen Honey", "Odds and Ends", "The High Road",
     ];
 }

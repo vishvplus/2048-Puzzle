@@ -369,8 +369,7 @@ public sealed class GameScene : IDrawable
         float text = 3.4f * u, tile = strip.Height * 0.78f, gap = 2.2f * u;
         IReadOnlyList<int> goals = Hud.GoalTiles!;
         float width = GlyphFont.Measure("MAKE", text) + goals.Count * (tile + gap);
-        if (goals.Count > 1)
-            width += GlyphFont.Measure("AND", text) + gap;
+        width += (goals.Count - 1) * (GlyphFont.Measure("AND", text) + gap);
         if (Hud.GoalOnStar)
             width += GlyphFont.Measure("ON", text) + tile + gap * 2;
 

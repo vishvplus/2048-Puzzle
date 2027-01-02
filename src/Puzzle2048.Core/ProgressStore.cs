@@ -149,7 +149,9 @@ public sealed class ProgressStore
 
     // ---- Puzzle Trail: two bits of stars per level, thirty levels to a number
     private const int TrailLevelsPerKey = 30;
-    private const int TrailKeys = 4;
+    private static readonly int TrailKeys = (TrailLevels.Count + TrailLevelsPerKey - 1) / TrailLevelsPerKey;
+    // The map asks for every level's stars on every frame, so they are read from storage once
+    private readonly long?[] _trailStars = new long?[TrailKeys];
     public const int TrailPointsPerStar = 100;
 
     private static string TrailKey(int index) => $"trail_stars_{index}";
@@ -157,7 +159,15 @@ public sealed class ProgressStore
     public int TrailStars(int level)
     {
         int i = level - 1;
-        return (int)(_storage.GetLong(TrailKey(i / TrailLevelsPerKey), 0) >> (i % TrailLevelsPerKey * 2) & 3);
+        return (int)(PackedStars(i / TrailLevelsPerKey) >> (i % TrailLevelsPerKey * 2) & 3);
+    }
+
+    private long PackedStars(int index) => _trailStars[index] ??= _storage.GetLong(TrailKey(index), 0);
+
+    private void SetPackedStars(int index, long stars)
+    {
+        _trailStars[index] = stars;
+        _storage.SetLong(TrailKey(index), stars);
     }
 
     /// <summary>Keeps the best stars of a level and adds level points for new ones. Returns how many are new.</summary>
@@ -168,8 +178,8 @@ public sealed class ProgressStore
         if (stars <= before)
             return 0;
         int i = level - 1, shift = i % TrailLevelsPerKey * 2;
-        string key = TrailKey(i / TrailLevelsPerKey);
-        _storage.SetLong(key, _storage.GetLong(key, 0) & ~(3L << shift) | (long)stars << shift);
+        int index = i / TrailLevelsPerKey;
+        SetPackedStars(index, PackedStars(index) & ~(3L << shift) | (long)stars << shift);
         AddPoints((stars - before) * TrailPointsPerStar);
         return stars - before;
     }
@@ -288,7 +298,7 @@ public sealed class ProgressStore
         Max(GoalMetDayKey);
 
         for (int i = 0; i < TrailKeys; i++)
-            _storage.SetLong(TrailKey(i), BestStars(_storage.GetLong(TrailKey(i), 0), Cloud(TrailKey(i))));
+            SetPackedStars(i, BestStars(PackedStars(i), Cloud(TrailKey(i))));
 
         long sprintCloud = Cloud(SprintBestKey);
         if (sprintCloud >= 0 && (SprintBestMs < 0 || sprintCloud < SprintBestMs))
@@ -345,6 +355,7 @@ public sealed class ProgressStore
     {
         foreach (string key in CloudIntKeys.Concat(CloudLongKeys()))
             _storage.Remove(key);
+        Array.Clear(_trailStars);
         for (int size = 4; size <= 6; size++)
             _storage.Remove($"classic_save_{size}");
         _storage.Remove(ReminderPromptedKey);

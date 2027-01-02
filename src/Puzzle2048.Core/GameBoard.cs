@@ -15,6 +15,7 @@ public sealed class GameBoard
 {
     private readonly Tile?[,] _grid;
     private readonly Block[,] _blocks;
+    private readonly bool[,] _honey;
     private int _nextId = 1;
 
     public GameBoard(int size)
@@ -24,6 +25,7 @@ public sealed class GameBoard
         Size = size;
         _grid = new Tile?[size, size];
         _blocks = new Block[size, size];
+        _honey = new bool[size, size];
     }
 
     public int Size { get; }
@@ -33,6 +35,11 @@ public sealed class GameBoard
     public Block BlockAt(int x, int y) => _blocks[x, y];
 
     public void SetBlock(int x, int y, Block block) => _blocks[x, y] = block;
+
+    /// <summary>Honey on the floor: a tile that slides onto it stops there. The next swipe can take it off again.</summary>
+    public bool HoneyAt(int x, int y) => _honey[x, y];
+
+    public void SetHoney(int x, int y) => _honey[x, y] = true;
 
     public IEnumerable<Tile> Tiles
     {
@@ -98,13 +105,15 @@ public sealed class GameBoard
     {
         Array.Clear(_grid);
         Array.Clear(_blocks);
+        Array.Clear(_honey);
     }
 
-    /// <summary>A separate board with the same tiles (keeping their ids) and blocks.</summary>
+    /// <summary>A separate board with the same tiles (keeping their ids), blocks and honey.</summary>
     public GameBoard Copy()
     {
         var copy = new GameBoard(Size) { _nextId = _nextId };
         Array.Copy(_blocks, copy._blocks, _blocks.Length);
+        Array.Copy(_honey, copy._honey, _honey.Length);
         foreach (Tile tile in Tiles)
             copy._grid[tile.X, tile.Y] = new Tile(tile.Id, tile.Value, tile.X, tile.Y, tile.Frozen);
         return copy;
@@ -159,15 +168,17 @@ public sealed class GameBoard
 
                 int farX = x, farY = y;
                 int nextX = x + dx, nextY = y + dy;
-                while (IsOpen(nextX, nextY))
+                bool stuck = false;
+                while (!stuck && IsOpen(nextX, nextY))
                 {
                     farX = nextX;
                     farY = nextY;
                     nextX += dx;
                     nextY += dy;
+                    stuck = _honey[farX, farY];
                 }
 
-                Tile? next = InBounds(nextX, nextY) ? _grid[nextX, nextY] : null;
+                Tile? next = !stuck && InBounds(nextX, nextY) ? _grid[nextX, nextY] : null;
 
                 if (next is not null && next.Value == tile.Value && !mergeResultIds.Contains(next.Id))
                 {

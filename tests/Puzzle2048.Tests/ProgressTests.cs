@@ -21,6 +21,8 @@ public class ProgressTests
             Assert.InRange(goal.Size, 4, 6);
             Assert.True(goal.Target > 0);
             Assert.False(string.IsNullOrEmpty(goal.Title));
+            Assert.True(goal.ThreeStarMoves > 0);
+            Assert.True(goal.MoveLimit == 0 || goal.ThreeStarMoves < goal.MoveLimit);
         }
     }
 
@@ -189,13 +191,13 @@ public class ProgressTests
 public class StarTests
 {
     [Fact]
-    public void StarsRewardPlayingTheGoalAndAHighScore()
+    public void StarsRewardPlayingTheGoalAndFewMoves()
     {
-        var goal = new DailyGoal(4, GoalType.Tile, 512);
-        Assert.Equal(0, goal.Stars(goalMet: false, score: 100, moves: 5));
-        Assert.Equal(1, goal.Stars(goalMet: false, score: 100, moves: 10));
-        Assert.Equal(2, goal.Stars(goalMet: true, score: 100, moves: 50));
-        Assert.Equal(3, goal.Stars(goalMet: true, score: goal.ThreeStarScore, moves: 50));
+        var goal = new DailyGoal(4, GoalType.Tile, 512, ThreeStarMoves: 280);
+        Assert.Equal(0, goal.Stars(goalMet: false, moves: 5));
+        Assert.Equal(1, goal.Stars(goalMet: false, moves: 10));
+        Assert.Equal(2, goal.Stars(goalMet: true, moves: 281));
+        Assert.Equal(3, goal.Stars(goalMet: true, moves: 280));
     }
 
     [Fact]

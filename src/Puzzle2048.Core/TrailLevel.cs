@@ -7,7 +7,7 @@ namespace Puzzle2048.Core;
 /// <remarks>
 /// Board notation, one string per row with cells separated by spaces:
 /// <c>.</c> empty, <c>#</c> stone, <c>x</c> crate, <c>8</c> tile, <c>8*</c> frozen tile, <c>o</c> landing spot,
-/// <c>8o</c> tile standing on the landing spot.
+/// <c>8o</c> tile standing on the landing spot, <c>~</c> honey.
 /// </remarks>
 public sealed class TrailLevel
 {
@@ -27,9 +27,15 @@ public sealed class TrailLevel
             throw new ArgumentException($"Level {number} is not square");
 
         for (int y = 0; y < Size; y++)
+        {
             for (int x = 0; x < Size; x++)
+            {
                 if (_cells[y][x].EndsWith('o'))
                     Spot = (x, y);
+                else if (_cells[y][x] == "~")
+                    Honey |= 1u << (y * Size + x);
+            }
+        }
     }
 
     public int Number { get; }
@@ -50,10 +56,15 @@ public sealed class TrailLevel
 
     public (int X, int Y)? Spot { get; }
 
+    /// <summary>One bit per cell, row by row, that has honey on its floor.</summary>
+    public uint Honey { get; }
+
     public int Chapter => (Number - 1) / TrailLevels.PerChapter;
 
-    public string GoalText => (Goals.Count == 1 ? $"Make {Goals[0]}" : $"Make {string.Join(" and ", Goals)}")
-        + (Spot is null ? "" : " on the star");
+    /// <summary>The goals in the order they are shown: the one that belongs on the star comes last, next to the word "star".</summary>
+    public IReadOnlyList<int> ShownGoals => Spot is null ? Goals : [.. Goals.Skip(1), Goals[0]];
+
+    public string GoalText => $"Make {string.Join(" and ", ShownGoals)}" + (Spot is null ? "" : " on the star");
 
     /// <summary>Three stars for the best solution, two for one close to it, one for any solution.</summary>
     public int Stars(int moves, bool usedHint) =>
@@ -71,6 +82,8 @@ public sealed class TrailLevel
                     board.SetBlock(x, y, Block.Stone);
                 else if (cell == "x")
                     board.SetBlock(x, y, Block.Crate);
+                else if (cell == "~")
+                    board.SetHoney(x, y);
                 else if (int.TryParse(cell.TrimEnd('*', 'o'), out int value))
                     board.Place(x, y, value, frozen: cell.EndsWith('*'));
             }

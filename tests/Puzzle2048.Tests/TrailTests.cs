@@ -11,12 +11,12 @@ public class TrailTests
     private static GameSession Play(TrailLevel level) => new(GameMode.Trail, level: level);
 
     [Fact]
-    public void ThereAreAHundredLevelsWithTheirOwnNamesAndBoards()
+    public void ThereAreTwoHundredLevelsWithTheirOwnNamesAndBoards()
     {
-        Assert.Equal(100, TrailLevels.Count);
-        Assert.Equal(Enumerable.Range(1, 100), TrailLevels.All.Select(l => l.Number));
-        Assert.Equal(100, TrailLevels.All.Select(l => l.Name).Distinct().Count());
-        Assert.Equal(100, TrailLevels.All.Select(l => string.Join('/', l.Rows)).Distinct().Count());
+        Assert.Equal(200, TrailLevels.Count);
+        Assert.Equal(Enumerable.Range(1, 200), TrailLevels.All.Select(l => l.Number));
+        Assert.Equal(200, TrailLevels.All.Select(l => l.Name).Distinct().Count());
+        Assert.Equal(200, TrailLevels.All.Select(l => string.Join('/', l.Rows)).Distinct().Count());
         Assert.Equal(TrailLevels.Count, TrailLevels.Chapters.Count * TrailLevels.PerChapter);
     }
 
@@ -49,7 +49,7 @@ public class TrailTests
             {
                 byte[] cells = TrailSolver.Encode(board);
                 Direction direction = (Direction)random.Next(4);
-                bool moved = TrailSolver.Slide(cells, level.Size, direction);
+                bool moved = TrailSolver.Slide(cells, level.Size, direction, level.Honey);
                 Assert.Equal(moved, board.Move(direction).Moved);
                 Assert.Equal(cells, TrailSolver.Encode(board));
             }
@@ -106,6 +106,31 @@ public class TrailTests
     }
 
     [Fact]
+    public void HoneyStopsATileUntilTheNextSwipe()
+    {
+        GameSession session = Play(Level("2 ~ . 2/. . . ./. . . ./. . . .", 4));
+        session.Move(Direction.Right);
+        Assert.Equal(2, session.Board[1, 0]!.Value);
+        Assert.Equal(RunState.Playing, session.State);
+        session.Move(Direction.Right);
+        Assert.Equal(4, session.Board[3, 0]!.Value);
+        Assert.Equal(RunState.Won, session.State);
+    }
+
+    [Fact]
+    public void TheGoalForTheStarIsNamedLast() =>
+        Assert.Equal("Make 6 and 4 on the star", Level("2 2 ./3 3 ./. . o", 4, 6).GoalText);
+
+    /// <summary>A hint solves the board on the phone while the player waits, so no board may have too many positions.</summary>
+    [Theory]
+    [MemberData(nameof(Numbers))]
+    public void AHintNeverHasToSearchLong(int number)
+    {
+        TrailLevel level = TrailLevels.Get(number);
+        Assert.NotNull(TrailSolver.Solve(Play(level).Board, level, maxStates: 60_000));
+    }
+
+    [Fact]
     public void UndoGoesAllTheWayBackAndBringsCratesBack()
     {
         TrailLevel level = Level("2 2 ./x . ./. . 8", 32);
@@ -143,13 +168,14 @@ public class TrailTests
         Assert.Equal(0, phone.RecordTrailStars(1, 1));
         phone.RecordTrailStars(31, 3);
         phone.RecordTrailStars(100, 1);
+        phone.RecordTrailStars(200, 2);
 
         var tablet = new ProgressStore(new MemoryStorage());
         tablet.RecordTrailStars(1, 3);
         tablet.RecordTrailStars(2, 1);
         Assert.True(tablet.MergeCloud(phone.ExportCloud()));
-        Assert.Equal([3, 1, 0, 3, 1], new[] { 1, 2, 3, 31, 100 }.Select(tablet.TrailStars));
-        Assert.Equal(8, tablet.TrailStarTotal);
+        Assert.Equal([3, 1, 0, 3, 1, 2], new[] { 1, 2, 3, 31, 100, 200 }.Select(tablet.TrailStars));
+        Assert.Equal(10, tablet.TrailStarTotal);
         tablet.ResetProgress();
         Assert.Equal(0, tablet.TrailStarTotal);
     }

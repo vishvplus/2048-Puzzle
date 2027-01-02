@@ -5,7 +5,7 @@ using static Puzzle2048.Rendering.Painter;
 namespace Puzzle2048.Rendering;
 
 /// <summary>
-/// The Puzzle Trail map: a hundred levels on a winding path that climbs from the bottom, in ten coloured chapters.
+/// The Puzzle Trail map: two hundred levels on a winding path that climbs from the bottom, in twenty coloured chapters.
 /// It scrolls itself (drag, fling, stop at the ends) and only draws what is on screen.
 /// </summary>
 public sealed class TrailScene : IDrawable
@@ -22,6 +22,16 @@ public sealed class TrailScene : IDrawable
         ("#FF9BC8", "#FF5C9A", "#C93571", "#FFCDE2"),
         ("#D3A9FF", "#A260FF", "#7238C8", "#DCC8FF"),
         ("#FF9A8F", "#F2524A", "#B52E28", "#FFC4B0"),
+        ("#8FF0DC", "#2CC7B0", "#16877A", "#B5F2EA"),
+        ("#FFDC73", "#F5A81C", "#AD6C08", "#FFEBB8"),
+        ("#E9C7A4", "#B9805A", "#7C4E31", "#F7DEC4"),
+        ("#A9D8FF", "#4B9BE8", "#2A66A8", "#C4E4FF"),
+        ("#FFC2E8", "#EE62BE", "#A93384", "#FFD6EF"),
+        ("#FFB98A", "#EE7A3A", "#A84A17", "#FFDCC2"),
+        ("#D6F07F", "#96C72B", "#638A12", "#E4F5B8"),
+        ("#C4CCFF", "#7C86E8", "#4A52A8", "#D3DAFF"),
+        ("#F7A6C4", "#D14B86", "#8E2856", "#F7C9DC"),
+        ("#FFE28A", "#F2B705", "#A87A00", "#CFE0FF"),
     ];
 
     private readonly List<(PointF Center, float Radius, int Level)> _nodes = [];
@@ -145,7 +155,7 @@ public sealed class TrailScene : IDrawable
 
         // The sky changes softly from chapter to chapter, in steps so it can come from a few cached gradients
         float middle = (_scroll + _viewHeight / 2f) / u;
-        float place = Math.Clamp((middle - BottomSpace - ChapterGap) / (ChapterGap + NodeGap * 10f), 0f, 8.999f);
+        float place = Math.Clamp((middle - BottomSpace - ChapterGap) / (ChapterGap + NodeGap * 10f), 0f, Looks.Length - 1.001f);
         float blend = MathF.Round(Clamp01((place - MathF.Floor(place) - 0.75f) * 4f) * 12f) / 12f;
         Color sky = Mix(Hex(Looks[(int)place].Sky), Hex(Looks[(int)place + 1].Sky), blend);
         Backdrop.Paint(canvas, rect, sky, now / 1000f);

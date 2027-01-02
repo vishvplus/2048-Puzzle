@@ -3,14 +3,14 @@ using Microsoft.Maui.Graphics.Skia;
 using Puzzle2048.Core;
 using Puzzle2048.Rendering;
 
-/// <summary>Pictures of the Puzzle Trail: the map, single levels and contact sheets of all hundred boards.</summary>
+/// <summary>Pictures of the Puzzle Trail: the map, single levels and contact sheets of all the boards.</summary>
 internal static class TrailPreview
 {
     public static HudState Hud(GameSession session) => new()
     {
         ModeChip = $"{session.Level!.Number}  {session.Level.Name.ToUpperInvariant()}",
         Score = session.Moves, ScoreLabel = "SWIPES", Best = session.Level.Par, BestLabel = "BEST POSSIBLE",
-        GoalTiles = session.Level.Goals, GoalOnStar = session.Level.Spot is not null, Tip = session.Level.Tip,
+        GoalTiles = session.Level.ShownGoals, GoalOnStar = session.Level.Spot is not null, Tip = session.Level.Tip,
         ShowPowerUps = true, HintButton = true, CanUndo = session.CanUndo,
     };
 
@@ -46,6 +46,16 @@ internal static class TrailPreview
         now += 1400;
         save("16_trail_done.png", done);
 
+        save("17_trail_honey.png", Scene(111, () => now));
+        GameScene stuck = Scene(114, () => now);
+        stuck.Session!.Move(Direction.Left);
+        save("21_trail_on_honey.png", stuck);
+        save("18_trail_three_goals.png", Scene(170, () => now));
+        save("19_trail_last.png", Scene(200, () => now));
+        for (int level = 24; level <= 135; level++)
+            progress.RecordTrailStars(level, random.Next(1, 4));
+        save("20_trail_map_second.png", new TrailScene { Progress = progress, Clock = () => now });
+
         // The slowest hint anywhere: every position of every best solution
         double slowest = 0;
         foreach (TrailLevel level in TrailLevels.All)
@@ -62,7 +72,7 @@ internal static class TrailPreview
         Console.WriteLine($"slowest hint {slowest:F1} ms");
 
         const int Side = 250, Gap = 14, Text = 30;
-        for (int page = 0; page < 4; page++)
+        for (int page = 0; page < TrailLevels.Count / 25; page++)
         {
             var context = new SkiaBitmapExportContext(5 * (Side + Gap) + Gap, 5 * (Side + Gap + Text) + Gap, 1f);
             context.Canvas.FillColor = Color.FromArgb("#A9DDFF");
