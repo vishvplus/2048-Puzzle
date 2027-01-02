@@ -11,12 +11,12 @@ public class TrailTests
     private static GameSession Play(TrailLevel level) => new(GameMode.Trail, level: level);
 
     [Fact]
-    public void ThereAreTwoHundredLevelsWithTheirOwnNamesAndBoards()
+    public void ThereAreThreeHundredLevelsWithTheirOwnNamesAndBoards()
     {
-        Assert.Equal(200, TrailLevels.Count);
-        Assert.Equal(Enumerable.Range(1, 200), TrailLevels.All.Select(l => l.Number));
-        Assert.Equal(200, TrailLevels.All.Select(l => l.Name).Distinct().Count());
-        Assert.Equal(200, TrailLevels.All.Select(l => string.Join('/', l.Rows)).Distinct().Count());
+        Assert.Equal(300, TrailLevels.Count);
+        Assert.Equal(Enumerable.Range(1, 300), TrailLevels.All.Select(l => l.Number));
+        Assert.Equal(300, TrailLevels.All.Select(l => l.Name).Distinct().Count());
+        Assert.Equal(300, TrailLevels.All.Select(l => string.Join('/', l.Rows)).Distinct().Count());
         Assert.Equal(TrailLevels.Count, TrailLevels.Chapters.Count * TrailLevels.PerChapter);
     }
 
@@ -49,7 +49,7 @@ public class TrailTests
             {
                 byte[] cells = TrailSolver.Encode(board);
                 Direction direction = (Direction)random.Next(4);
-                bool moved = TrailSolver.Slide(cells, level.Size, direction, level.Honey);
+                bool moved = TrailSolver.Slide(cells, level.Size, direction, level.Floor);
                 Assert.Equal(moved, board.Move(direction).Moved);
                 Assert.Equal(cells, TrailSolver.Encode(board));
             }
@@ -118,6 +118,25 @@ public class TrailTests
     }
 
     [Fact]
+    public void AnArrowLetsTilesInOneWayOnly()
+    {
+        GameSession session = Play(Level("2 > . ./. . . ./. . . ./. . . 2", 4));
+        session.Move(Direction.Right);
+        Assert.Equal(2, session.Board[3, 0]!.Value);
+        session.Move(Direction.Left);
+        Assert.Equal(2, session.Board[2, 0]!.Value);
+
+        // A tile standing on an arrow cannot be joined against it either, but it may leave any way
+        var board = new GameBoard(3) { Floor = new Floor() };
+        board.Floor.AddArrow(1, Direction.Right);
+        board.Place(1, 0, 2);
+        board.Place(2, 0, 2);
+        MoveOutcome outcome = board.Move(Direction.Left);
+        Assert.Equal(0, outcome.MergeCount);
+        Assert.Equal(2, board[0, 0]!.Value);
+    }
+
+    [Fact]
     public void TheGoalForTheStarIsNamedLast() =>
         Assert.Equal("Make 6 and 4 on the star", Level("2 2 ./3 3 ./. . o", 4, 6).GoalText);
 
@@ -168,13 +187,13 @@ public class TrailTests
         Assert.Equal(0, phone.RecordTrailStars(1, 1));
         phone.RecordTrailStars(31, 3);
         phone.RecordTrailStars(100, 1);
-        phone.RecordTrailStars(200, 2);
+        phone.RecordTrailStars(300, 2);
 
         var tablet = new ProgressStore(new MemoryStorage());
         tablet.RecordTrailStars(1, 3);
         tablet.RecordTrailStars(2, 1);
         Assert.True(tablet.MergeCloud(phone.ExportCloud()));
-        Assert.Equal([3, 1, 0, 3, 1, 2], new[] { 1, 2, 3, 31, 100, 200 }.Select(tablet.TrailStars));
+        Assert.Equal([3, 1, 0, 3, 1, 2], new[] { 1, 2, 3, 31, 100, 300 }.Select(tablet.TrailStars));
         Assert.Equal(10, tablet.TrailStarTotal);
         tablet.ResetProgress();
         Assert.Equal(0, tablet.TrailStarTotal);

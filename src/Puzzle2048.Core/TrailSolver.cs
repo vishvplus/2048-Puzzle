@@ -25,7 +25,7 @@ public static class TrailSolver
             foreach (Direction direction in Directions)
             {
                 byte[] next = (byte[])state.Clone();
-                if (!Slide(next, board.Size, direction, level.Honey))
+                if (!Slide(next, board.Size, direction, level.Floor))
                     continue;
                 UInt128 nextKey = Key(next);
                 if (!seen.TryAdd(nextKey, (key, direction)))
@@ -84,8 +84,7 @@ public static class TrailSolver
     }
 
     /// <summary>The same rules as <see cref="GameBoard.Move"/>, on bytes, for speed. A test keeps the two in step.</summary>
-    /// <param name="honey">One bit per cell that has honey on its floor.</param>
-    public static bool Slide(byte[] cells, int size, Direction direction, uint honey = 0)
+    public static bool Slide(byte[] cells, int size, Direction direction, Floor floor)
     {
         bool moved = false;
         Span<int> merges = stackalloc int[size * size];
@@ -105,13 +104,13 @@ public static class TrailSolver
 
                 int to = from, left = k;
                 bool stuck = false;
-                while (!stuck && left > 0 && cells[to + step] == 0)
+                while (!stuck && left > 0 && cells[to + step] == 0 && !floor.Blocks(to + step, direction))
                 {
                     to += step;
                     left--;
-                    stuck = (honey >> to & 1) != 0;
+                    stuck = floor.IsHoney(to);
                 }
-                if (!stuck && left > 0 && to + step != blockedMerge && cells[to + step] < Stone && (cells[to + step] & ~FrozenBit) == cell)
+                if (!stuck && left > 0 && to + step != blockedMerge && cells[to + step] < Stone && !floor.Blocks(to + step, direction) && (cells[to + step] & ~FrozenBit) == cell)
                 {
                     cells[from] = 0;
                     cells[to + step] = (byte)(cell + 1);

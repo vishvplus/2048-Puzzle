@@ -43,6 +43,10 @@ public static class Palette
     public static readonly TileStyle Stone = Make("#D9DCEC", "#A4A9C6", "#5F6590", dark: false);
     public static readonly TileStyle Crate = Make("#F0C088", "#CF9150", "#8D5B2B", dark: false);
 
+    public static readonly Color ArrowRim = Color.FromArgb("#58D6F0");
+    public static readonly Color ArrowFloor = Color.FromArgb("#33529E");
+    public static readonly Color ArrowMark = Color.FromArgb("#A8F0FF");
+
     public static readonly Color HoneyLight = Color.FromArgb("#F7B733");
     public static readonly Color HoneyMain = Color.FromArgb("#E39A1B");
     public static readonly Color HoneyEdge = Color.FromArgb("#9A5B0E");

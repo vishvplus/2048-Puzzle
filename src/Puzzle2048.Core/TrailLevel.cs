@@ -7,7 +7,8 @@ namespace Puzzle2048.Core;
 /// <remarks>
 /// Board notation, one string per row with cells separated by spaces:
 /// <c>.</c> empty, <c>#</c> stone, <c>x</c> crate, <c>8</c> tile, <c>8*</c> frozen tile, <c>o</c> landing spot,
-/// <c>8o</c> tile standing on the landing spot, <c>~</c> honey.
+/// <c>8o</c> tile standing on the landing spot, <c>~</c> honey,
+/// <c>^</c> <c>&gt;</c> <c>v</c> <c>&lt;</c> arrows.
 /// </remarks>
 public sealed class TrailLevel
 {
@@ -33,7 +34,9 @@ public sealed class TrailLevel
                 if (_cells[y][x].EndsWith('o'))
                     Spot = (x, y);
                 else if (_cells[y][x] == "~")
-                    Honey |= 1u << (y * Size + x);
+                    Floor.AddHoney(y * Size + x);
+                else if (ArrowFor(_cells[y][x]) is { } points)
+                    Floor.AddArrow(y * Size + x, points);
             }
         }
     }
@@ -56,8 +59,17 @@ public sealed class TrailLevel
 
     public (int X, int Y)? Spot { get; }
 
-    /// <summary>One bit per cell, row by row, that has honey on its floor.</summary>
-    public uint Honey { get; }
+    /// <summary>The honey and arrows of this level.</summary>
+    public Floor Floor { get; } = new();
+
+    private static Direction? ArrowFor(string cell) => cell switch
+    {
+        "^" => Direction.Up,
+        ">" => Direction.Right,
+        "v" => Direction.Down,
+        "<" => Direction.Left,
+        _ => null,
+    };
 
     public int Chapter => (Number - 1) / TrailLevels.PerChapter;
 
@@ -73,6 +85,7 @@ public sealed class TrailLevel
     public void Load(GameBoard board)
     {
         board.Clear();
+        board.Floor = Floor;
         for (int y = 0; y < Size; y++)
         {
             for (int x = 0; x < Size; x++)
@@ -82,8 +95,6 @@ public sealed class TrailLevel
                     board.SetBlock(x, y, Block.Stone);
                 else if (cell == "x")
                     board.SetBlock(x, y, Block.Crate);
-                else if (cell == "~")
-                    board.SetHoney(x, y);
                 else if (int.TryParse(cell.TrimEnd('*', 'o'), out int value))
                     board.Place(x, y, value, frozen: cell.EndsWith('*'));
             }

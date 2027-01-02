@@ -51,8 +51,12 @@ internal static class TrailPreview
         stuck.Session!.Move(Direction.Left);
         save("21_trail_on_honey.png", stuck);
         save("18_trail_three_goals.png", Scene(170, () => now));
-        save("19_trail_last.png", Scene(200, () => now));
-        for (int level = 24; level <= 135; level++)
+        save("19_trail_last.png", Scene(TrailLevels.Count, () => now));
+        save("22_trail_arrow.png", Scene(211, () => now));
+        GameScene onArrow = Scene(217, () => now);
+        onArrow.Session!.Move(Direction.Up);
+        save("23_trail_on_arrow.png", onArrow);
+        for (int level = 24; level <= 235; level++)
             progress.RecordTrailStars(level, random.Next(1, 4));
         save("20_trail_map_second.png", new TrailScene { Progress = progress, Clock = () => now });
 

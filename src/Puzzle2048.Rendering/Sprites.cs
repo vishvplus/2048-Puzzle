@@ -38,6 +38,7 @@ public static class Sprites
     public const int KindBlock = 10;
     public const int KindStar = 11;
     public const int KindHoney = 12;
+    public const int KindArrow = 13;
 
     private const int Capacity = 700;
 

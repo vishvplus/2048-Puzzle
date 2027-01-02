@@ -284,14 +284,19 @@ public sealed class BoardRenderer : IDrawable
         canvas.DrawLine(rect.X + s * 0.66f, rect.Bottom - s * 0.15f, rect.X + s * 0.7f, rect.Bottom - s * 0.19f);
     }
 
-    // Honey, stones, crates and the landing star sit under the tiles
+    // Honey, arrows, stones, crates and the landing star sit under the tiles
     private void DrawLevelPieces(ICanvas canvas, Geometry g, GameSession session)
     {
         long now = Clock();
         for (int y = 0; y < session.Size; y++)
             for (int x = 0; x < session.Size; x++)
-                if (session.Board.HoneyAt(x, y))
-                    DrawHoney(canvas, g, x, y);
+            {
+                int at = y * session.Size + x;
+                if (session.Board.Floor.IsHoney(at))
+                    DrawFloor(canvas, g, x, y, Sprites.KindHoney, 0, DrawHoneyVector);
+                else if (session.Board.Floor.ArrowAt(at) is { } points)
+                    DrawFloor(canvas, g, x, y, Sprites.KindArrow, (int)points, (cv, rect, radius) => DrawArrowVector(cv, rect, radius, points));
+            }
 
         if (session.Level!.Spot is { } spot)
         {
@@ -331,21 +336,53 @@ public sealed class BoardRenderer : IDrawable
         sprite.Draw(canvas, new RectF(cell.X - pad, cell.Y - pad, size.Width, size.Height), 1f);
     }
 
-    private static void DrawHoney(ICanvas canvas, Geometry g, int x, int y)
+    private static void DrawFloor(ICanvas canvas, Geometry g, int x, int y, int kind, int variant, Action<ICanvas, RectF, float> draw)
     {
         RectF cell = g.CellRect(x, y);
+        float radius = g.CellRadius;
         if (!Sprites.Enabled)
         {
-            DrawHoneyVector(canvas, cell, g.CellRadius);
+            draw(canvas, cell, radius);
             return;
         }
-        float pad = cell.Width * 0.24f, radius = g.CellRadius;
-        var key = new SpriteKey(Sprites.KindHoney, 0, (int)MathF.Round(cell.Width * Sprites.PixelScale), 0, 0, 0, 0, 0);
+        float pad = cell.Width * 0.1f;
+        var key = new SpriteKey(kind, variant, (int)MathF.Round(cell.Width * Sprites.PixelScale), 0, 0, 0, 0, 0);
         if (!Sprites.TryGet(key, out Sprite sprite))
             sprite = Sprites.Create(key, cell.Width + pad * 2, cell.Height + pad * 2,
-                cv => DrawHoneyVector(cv, new RectF(pad, pad, cell.Width, cell.Height), radius));
+                cv => draw(cv, new RectF(pad, pad, cell.Width, cell.Height), radius));
         SizeF size = Sprites.SizeOf(sprite);
         sprite.Draw(canvas, new RectF(cell.X - pad, cell.Y - pad, size.Width, size.Height), 1f);
+    }
+
+    // A floor plate with two chevrons painted on it, pointing the way tiles may go
+    private static void DrawArrowVector(ICanvas canvas, RectF rect, float radius, Direction points)
+    {
+        float s = rect.Width, rim = s * 0.03f;
+        FillRounded(canvas, rect.Inflate(rim, rim), radius + rim, Palette.ArrowRim);
+        FillRounded(canvas, rect, radius, Palette.ArrowFloor);
+
+        (float dx, float dy) = points switch
+        {
+            Direction.Up => (0f, -1f),
+            Direction.Right => (1f, 0f),
+            Direction.Down => (0f, 1f),
+            _ => (-1f, 0f),
+        };
+        canvas.StrokeColor = Palette.ArrowMark;
+        canvas.StrokeSize = s * 0.11f;
+        canvas.StrokeLineCap = LineCap.Round;
+        canvas.StrokeLineJoin = LineJoin.Round;
+        foreach (float shift in (float[])[-0.03f, 0.23f])
+        {
+            // The tip, then two arms back from it
+            float tipX = rect.Center.X + dx * s * shift, tipY = rect.Center.Y + dy * s * shift;
+            float backX = tipX - dx * s * 0.19f, backY = tipY - dy * s * 0.19f, arm = s * 0.23f;
+            var chevron = new PathF();
+            chevron.MoveTo(backX - dy * arm, backY + dx * arm);
+            chevron.LineTo(tipX, tipY);
+            chevron.LineTo(backX + dy * arm, backY - dx * arm);
+            canvas.DrawPath(chevron);
+        }
     }
 
     // Part of the floor, so sunken like an empty cell: a pool of honey over seven combs.

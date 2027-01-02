@@ -5,7 +5,7 @@ using static Puzzle2048.Rendering.Painter;
 namespace Puzzle2048.Rendering;
 
 /// <summary>
-/// The Puzzle Trail map: two hundred levels on a winding path that climbs from the bottom, in twenty coloured chapters.
+/// The Puzzle Trail map: three hundred levels on a winding path that climbs from the bottom, in thirty coloured chapters.
 /// It scrolls itself (drag, fling, stop at the ends) and only draws what is on screen.
 /// </summary>
 public sealed class TrailScene : IDrawable
@@ -32,6 +32,16 @@ public sealed class TrailScene : IDrawable
         ("#C4CCFF", "#7C86E8", "#4A52A8", "#D3DAFF"),
         ("#F7A6C4", "#D14B86", "#8E2856", "#F7C9DC"),
         ("#FFE28A", "#F2B705", "#A87A00", "#CFE0FF"),
+        ("#A5F0B8", "#3FC46A", "#248245", "#D2F7E0"),
+        ("#8FE3FF", "#22A7D9", "#13698C", "#BFEFFF"),
+        ("#D0CFE0", "#8B89AC", "#565478", "#DFE0EE"),
+        ("#B5E4F5", "#5FB0D0", "#35708A", "#DDF4FB"),
+        ("#9C9BE0", "#4F4CA8", "#2E2B70", "#B9BBEE"),
+        ("#FFCB9A", "#F0883E", "#A4561B", "#FFE6CF"),
+        ("#F5D98A", "#C99A2B", "#84610F", "#F8EBC2"),
+        ("#FFA3A3", "#E8484F", "#9C2429", "#FFD3D0"),
+        ("#D9B8F5", "#9A62D0", "#623690", "#E8D8FA"),
+        ("#FFF0A0", "#FFC61A", "#B38200", "#FFD9E8"),
     ];
 
     private readonly List<(PointF Center, float Radius, int Level)> _nodes = [];
